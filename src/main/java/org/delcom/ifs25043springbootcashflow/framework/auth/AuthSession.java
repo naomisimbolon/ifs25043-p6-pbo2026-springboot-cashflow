@@ -146,8 +146,15 @@ public final class AuthSession {
         Cookie cookie = new Cookie(COOKIE_NAME, String.valueOf(userId));
         cookie.setPath("/");
         cookie.setHttpOnly(true);
+        cookie.setSecure(isSecureRequest());
         cookie.setMaxAge(COOKIE_MAX_AGE_SECONDS);
         response.addCookie(cookie);
+    }
+
+    /** Flag Secure aktif bila request berjalan lewat HTTPS (juga di belakang proxy). */
+    private static boolean isSecureRequest() {
+        VaadinRequest request = VaadinService.getCurrentRequest();
+        return request != null && request.isSecure();
     }
 
     private static void clearUserCookie() {
@@ -158,6 +165,7 @@ public final class AuthSession {
         Cookie cookie = new Cookie(COOKIE_NAME, "");
         cookie.setPath("/");
         cookie.setHttpOnly(true);
+        cookie.setSecure(isSecureRequest());
         cookie.setMaxAge(0);
         response.addCookie(cookie);
     }
